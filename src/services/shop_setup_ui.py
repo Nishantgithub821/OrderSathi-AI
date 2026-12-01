@@ -47,7 +47,7 @@ def show_shop_category_setup():
     selected_names = st.multiselect(
         "Select Type of Shop",
         options=list(category_names.keys()),
-        default=default_names,
+        default=[],
         key="shop_category_selector",
     )
 
