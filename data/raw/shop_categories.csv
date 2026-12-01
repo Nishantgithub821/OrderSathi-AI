@@ -1,0 +1,21 @@
+category_id,category_name,category_slug,is_active
+CAT001,Grocery,grocery,1
+CAT002,Dairy & Milk Products,dairy,1
+CAT003,Fruits & Vegetables,fruits_vegetables,1
+CAT004,Animal Feed,animal_feed,1
+CAT005,Medical Store,medical_store,1
+CAT006,Clothing,clothing,1
+CAT007,Footwear,footwear,1
+CAT008,Cosmetics & Beauty,cosmetics_beauty,1
+CAT009,Mobile & Accessories,mobile_accessories,1
+CAT010,Electronics,electronics,1
+CAT011,Hardware & Tools,hardware_tools,1
+CAT012,Agriculture Seeds & Fertilizers,agriculture,1
+CAT013,Sweets & Confectionery,sweets,1
+CAT014,Bakery,bakery,1
+CAT015,Stationery & Books,stationery,1
+CAT016,Restaurants & Food,restaurants_food,1
+CAT017,Meat & Fish,meat_fish,1
+CAT018,Pet Supplies,pet_supplies,1
+CAT019,Utensils & Kitchenware,utensils,1
+CAT020,Bangles & Jewellery,bangles_jewellery,1

@@ -1,0 +1,30 @@
+
+.env
+.venv/
+__pycache__/
+*.pyc
+logs/
+data/processed/
+
+# Private database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Backups
+*_backup.py
+*_backup.db
+app_upgraded_backup.py
+app_upgraded_ui_backup.py
+
+# Private business data
+data/raw/customer.csv
+data/raw/suppliers.csv
+
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env

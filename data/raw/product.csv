@@ -1,0 +1,6 @@
+product_id,product_name,aliases,category,unit,price,stock
+P001,Parle-G Biscuit,parle g|parleg,grocery,box,120,50
+P002,Tata Salt,tata namak|salt|namak,grocery,packet,25,100
+P003,Amul Butter,amul makhan|butter,dairy,pack,58,40
+P004,Maggi Noodles,maggi|noodles,grocery,box,144,30
+P005,Fortune Oil,fortune tel|cooking oil,grocery,can,150,25

@@ -1,0 +1,101 @@
+﻿product_id,category_id,product_name,aliases,unit,selling_price,opening_stock,image_path,is_active
+PRD001,CAT001,Parle-G Biscuit,parle g|parleg,box,120,50,,1
+PRD002,CAT001,Tata Salt,tata namak|salt|namak,packet,25,100,,1
+PRD003,CAT001,Maggi Noodles,maggi|noodles,box,144,30,,1
+PRD004,CAT001,Fortune Oil,fortune tel|cooking oil,can,150,25,,1
+PRD005,CAT001,Aashirvaad Atta,atta|wheat flour,kg,45,0,,1
+PRD006,CAT001,Basmati Rice,basmati chawal|rice,kg,100,0,,1
+PRD007,CAT001,Sugar,cheeni|chini,kg,45,0,,1
+PRD008,CAT001,Tea Powder,chay patti|tea,packet,120,0,,1
+PRD009,CAT001,Toor Dal,arhar dal|toor,kg,160,100,,1
+PRD010,CAT001,Moong Dal,moong|green gram,kg,120,0,,1
+PRD011,CAT001,Chana Dal,bengal gram|chana,kg,90,0,,1
+PRD012,CAT001,Mustard Oil,sarson tel|mustard oil,litre,160,0,,1
+PRD013,CAT001,Refined Oil,cooking oil|refined tel,litre,150,0,,1
+PRD014,CAT001,Red Chilli Powder,lal mirch|chilli powder,packet,40,0,,1
+PRD015,CAT001,Turmeric Powder,haldi|turmeric,packet,35,0,,1
+PRD016,CAT001,Coriander Powder,dhania powder|coriander,packet,35,0,,1
+PRD017,CAT001,Toothpaste,tooth paste|dant manjan,tube,60,0,,1
+PRD018,CAT001,Bath Soap,sabun|soap,bar,35,0,,1
+PRD019,CAT001,Detergent Powder,washing powder|surf,packet,80,0,,1
+PRD020,CAT001,Shampoo,shampoo sachet|hair wash,bottle,120,0,,1
+PRD021,CAT002,Amul Milk,amul doodh|milk,litre,66,0,,1
+PRD022,CAT002,Amul Butter,amul makhan|butter,pack,58,40,,1
+PRD023,CAT002,Amul Cheese,cheese|amul cheese,pack,120,0,,1
+PRD024,CAT002,Paneer,paneer|cottage cheese,kg,360,0,,1
+PRD025,CAT002,Curd,dahi|yogurt,kg,80,50,,1
+PRD026,CAT002,Ghee,desi ghee|ghee,kg,600,0,,1
+PRD027,CAT002,Buttermilk,chhaas|lassi,litre,30,50,,1
+PRD028,CAT002,Sweet Lassi,meethi lassi|lassi,bottle,40,50,,1
+PRD029,CAT002,Fresh Cream,cream|malai,pack,70,0,,1
+PRD030,CAT002,Milk Powder,doodh powder|milk powder,packet,180,0,,1
+PRD031,CAT002,Condensed Milk,milkmaid|condensed milk,can,120,0,,1
+PRD032,CAT002,Flavoured Milk,chocolate milk|flavoured doodh,bottle,35,0,,1
+PRD033,CAT002,Processed Cheese,cheese slice|cheese cube,pack,120,0,,1
+PRD034,CAT002, mozzarella Cheese,mozzarella|pizza cheese,pack,180,0,,1
+PRD035,CAT002,Khoya,mawa|khoya,kg,300,0,,1
+PRD036,CAT002,Skimmed Milk,toned milk|skimmed doodh,litre,60,0,,1
+PRD037,CAT002,Full Cream Milk,full cream doodh|full fat milk,litre,70,0,,1
+PRD038,CAT002,Flavoured Yogurt,yogurt|fruit yogurt,cup,35,0,,1
+PRD039,CAT002,Milk Shake,milkshake|shake,bottle,40,0,,1
+PRD040,CAT002,Ice Cream,icecream|kulfi,tub,150,0,,1
+PRD041,CAT003,Potato,aloo|potato,kg,30,0,,1
+PRD042,CAT003,Onion,pyaaz|onion,kg,40,0,,1
+PRD043,CAT003,Tomato,tamatar|tomato,kg,40,0,,1
+PRD044,CAT003,Cauliflower,phool gobhi|gobhi,kg,50,0,,1
+PRD045,CAT003,Cabbage,patta gobhi|cabbage,kg,30,0,,1
+PRD046,CAT003,Spinach,palak|spinach,kg,30,0,,1
+PRD047,CAT003,Carrot,gajar|carrot,kg,40,0,,1
+PRD048,CAT003,Radish,mooli|radish,kg,25,0,,1
+PRD049,CAT003,Brinjal,baingan|eggplant,kg,40,0,,1
+PRD050,CAT003,Okra,bhindi|lady finger,kg,60,0,,1
+PRD051,CAT003,Cucumber,kheera|cucumber,kg,30,0,,1
+PRD052,CAT003,Bottle Gourd,lauki|ghiya,kg,30,0,,1
+PRD053,CAT003,Bitter Gourd,karela|bitter gourd,kg,40,0,,1
+PRD054,CAT003,Green Peas,matar|peas,kg,60,0,,1
+PRD055,CAT003,Capsicum,shimla mirch|capsicum,kg,60,0,,1
+PRD056,CAT003,Apple,seb|apple,kg,180,50,,1
+PRD057,CAT003,Banana,kela|banana,dozen,60,50,,1
+PRD058,CAT003,Mango,aam|mango,kg,100,0,,1
+PRD059,CAT003,Orange,santra|orange,kg,60,0,,1
+PRD060,CAT003,Grapes,angoor|grapes,kg,120,50,,1
+PRD061,CAT004,Cattle Feed,pashu aahar|cattle feed,bag,1500,20,,1
+PRD062,CAT004,Khal,oil cake|khal,bag,1200,15,,1
+PRD063,CAT004,Binola Khal,cotton seed khal|binola,bag,1400,0,,1
+PRD064,CAT004,Sarson Khal,mustard khal|sarson khali,bag,1100,0,,1
+PRD065,CAT004,Churi,churi|feed churi,bag,900,0,,1
+PRD066,CAT004,Choker,wheat bran|chokar,bag,800,0,,1
+PRD067,CAT004,Maize Feed,makka dana|maize,kg,30,0,,1
+PRD068,CAT004,Mustard Cake,sarson cake|mustard cake,kg,35,0,,1
+PRD069,CAT004,Groundnut Cake,moongfali khal|groundnut cake,kg,50,0,,1
+PRD070,CAT004,Rice Bran,chawal ki chokar|rice bran,kg,25,0,,1
+PRD071,CAT004,Calcium Supplement,calcium powder|calcium,packet,120,0,,1
+PRD072,CAT004,Mineral Mixture,mineral powder|mineral mix,packet,180,0,,1
+PRD073,CAT004,Animal Feed Pellets,feed dana|pellets,bag,1000,0,,1
+PRD074,CAT004,Dairy Cattle Feed,dairy feed|milk cattle feed,bag,1400,0,,1
+PRD075,CAT004,Goat Feed,bakri aahar|goat dana,bag,900,0,,1
+PRD076,CAT004,Poultry Feed,murgi dana|chicken feed,bag,1200,0,,1
+PRD077,CAT004,Calf Starter Feed,bachhda feed|calf feed,bag,1100,0,,1
+PRD078,CAT004,Green Fodder,hara chara|green grass,kg,10,0,,1
+PRD079,CAT004,Dry Fodder,sukha chara|dry grass,kg,8,0,,1
+PRD080,CAT004,Silage Feed,silage|fermented fodder,kg,5,0,,1
+PRD081,CAT005,Paracetamol Tablets,paracetamol|fever tablet,strip,30,0,,1
+PRD082,CAT005,ORS Sachets,ors|electral,packet,25,0,,1
+PRD083,CAT005,Antiseptic Liquid,detol|antiseptic,bottle,90,0,,1
+PRD084,CAT005,Cotton Roll,cotton|rui,pack,35,0,,1
+PRD085,CAT005,Bandage,bandaid| पट्टी,roll,20,0,,1
+PRD086,CAT005,Adhesive Bandages,bandaid|bandage strips,pack,40,0,,1
+PRD087,CAT005,Thermometer,temperature machine|digital thermometer,piece,120,0,,1
+PRD088,CAT005,Hand Sanitizer,sanitizer|hand rub,bottle,60,0,,1
+PRD089,CAT005,Face Masks,mask|surgical mask,box,100,0,,1
+PRD090,CAT005,Vitamin C Tablets,vitamin c|ascorbic acid,strip,40,0,,1
+PRD091,CAT005,Multivitamin Tablets,multivitamin|vitamins,strip,80,0,,1
+PRD092,CAT005,Cough Lozenges,cough candy|throat lozenges,pack,35,0,,1
+PRD093,CAT005,Digital BP Monitor,bp machine|blood pressure monitor,piece,1500,0,,1
+PRD094,CAT005,Glucose Powder,glucose|energy powder,pack,90,0,,1
+PRD095,CAT005,Medical Gloves,disposable gloves|latex gloves,box,180,0,,1
+PRD096,CAT005,Heating Pad,hot water bag|heating pad,piece,250,0,,1
+PRD097,CAT005,Eye Drops,eyedrops|lubricating drops,bottle,80,0,,1
+PRD098,CAT005,Antacid Tablets,acidity tablet|antacid,strip,30,0,,1
+PRD099,CAT005,Adhesive Tape,medical tape|surgical tape,roll,25,0,,1
+PRD100,CAT005,Disposable Syringes,syringe|injection syringe,piece,10,0,,1

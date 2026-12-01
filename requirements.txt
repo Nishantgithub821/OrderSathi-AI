@@ -1,0 +1,12 @@
+
+langchain
+langchain-core
+langchain-community
+langchain-ollama
+langgraph
+streamlit
+pandas
+scikit-learn
+python-dotenv
+pydantic
+sqlalchemy

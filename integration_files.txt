@@ -1,0 +1,2031 @@
+
+
+========== app_upgraded.py ==========
+
+
+import streamlit as st
+import pandas as pd
+
+from src.services.product_service import load_products
+from src.services.order_service import create_order
+from src.services.supplier_service import compare_suppliers
+
+from src.database.db import (
+    initialize_database,
+    save_order,
+    get_order_history,
+    update_order_status
+)
+
+from src.database.purchase_db import (
+    initialize_purchase_table,
+    save_purchase,
+    get_purchase_history
+)
+
+
+# ---------------- APP CONFIG ----------------
+
+st.set_page_config(
+    page_title="OrderSathi AI",
+    page_icon="📦",
+    layout="wide"
+)
+# ---------------- PREMIUM UI DESIGN ----------------
+
+st.markdown("""
+<style>
+
+/* Main background */
+.stApp {
+    background:
+        radial-gradient(circle at 10% 10%, #25205a 0%, transparent 30%),
+        radial-gradient(circle at 90% 80%, #123b56 0%, transparent 35%),
+        linear-gradient(135deg, #080d1c, #111827, #10152b);
+    color: #f8fafc;
+}
+
+/* Main content */
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    max-width: 1450px;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #111827, #171b35);
+    border-right: 1px solid rgba(255,255,255,0.08);
+}
+
+/* Headings */
+h1, h2, h3 {
+    color: #f8fafc !important;
+    letter-spacing: -0.5px;
+}
+
+/* Animated gradient title */
+.main-title {
+    font-size: 3.2rem;
+    font-weight: 900;
+    background: linear-gradient(
+        90deg,
+        #60a5fa,
+        #c084fc,
+        #f472b6,
+        #60a5fa
+    );
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientMove 6s ease infinite;
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Hero panel */
+.hero-box {
+    padding: 30px;
+    border-radius: 25px;
+    background: linear-gradient(
+        135deg,
+        rgba(59,130,246,0.18),
+        rgba(168,85,247,0.15),
+        rgba(236,72,153,0.10)
+    );
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+    margin-bottom: 25px;
+    animation: fadeUp 0.8s ease;
+}
+
+/* Floating package animation */
+.floating-box {
+    display: inline-block;
+    font-size: 65px;
+    animation: floatBox 3s ease-in-out infinite;
+    filter: drop-shadow(0 15px 20px rgba(96,165,250,0.35));
+}
+
+@keyframes floatBox {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-14px) rotate(5deg); }
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 12px;
+    background: rgba(255,255,255,0.035);
+    padding: 10px;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.stTabs [data-baseweb="tab"] {
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 12px 20px;
+    color: #cbd5e1;
+    transition: all 0.25s ease;
+}
+
+.stTabs [data-baseweb="tab"]:hover {
+    background: rgba(139,92,246,0.2);
+    transform: translateY(-2px);
+}
+
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(135deg, #6366f1, #a855f7) !important;
+    color: white !important;
+}
+
+/* Forms and containers */
+div[data-testid="stForm"],
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: rgba(255,255,255,0.045);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.18);
+    transition: transform 0.25s ease, border 0.25s ease;
+}
+
+div[data-testid="stForm"]:hover {
+    border-color: rgba(129,140,248,0.45);
+}
+
+/* Inputs */
+input, textarea,
+div[data-baseweb="select"] > div {
+    background-color: rgba(255,255,255,0.06) !important;
+    border-radius: 12px !important;
+    border-color: rgba(255,255,255,0.12) !important;
+    color: white !important;
+}
+
+/* Buttons */
+.stButton > button,
+.stFormSubmitButton > button {
+    background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
+    color: white;
+    border: none;
+    border-radius: 13px;
+    padding: 12px 22px;
+    font-weight: 700;
+    box-shadow: 0 7px 22px rgba(139,92,246,0.25);
+    transition: all 0.25s ease;
+}
+
+.stButton > button:hover,
+.stFormSubmitButton > button:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 12px 30px rgba(168,85,247,0.4);
+    border: none;
+    color: white;
+}
+
+/* Metrics */
+div[data-testid="stMetric"] {
+    background: linear-gradient(
+        135deg,
+        rgba(59,130,246,0.13),
+        rgba(168,85,247,0.13)
+    );
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+}
+
+/* Data tables */
+div[data-testid="stDataFrame"] {
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+/* Alerts */
+div[data-testid="stAlert"] {
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.12);
+}
+
+/* Smooth page entrance */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+</style>
+""", unsafe_allow_html=True)
+initialize_database()
+initialize_purchase_table()
+
+products = load_products()
+product_names = products["product_name"].tolist()
+
+st.title("📦 OrderSathi AI")
+st.caption("Smart Purchase & Order Management for Retailers")
+
+tab1, tab2, tab3, tab4 = st.tabs([
+    "🛒 Create Order",
+    "📋 Order History",
+    "🏭 Supplier Comparison",
+    "📦 Purchase History"
+])
+
+
+# ---------------- CREATE ORDER ----------------
+
+with tab1:
+
+    st.header("Create Customer Order")
+
+    if "pending_order" not in st.session_state:
+        st.session_state.pending_order = None
+
+    if "last_saved_order_id" in st.session_state:
+        st.success(
+            f"Order #{st.session_state.last_saved_order_id} "
+            "approved and saved successfully!"
+        )
+        del st.session_state.last_saved_order_id
+
+    # STEP 1: Customer enters order
+    with st.form("multi_product_order"):
+
+        customer = st.text_input("Customer Name")
+
+        st.subheader("Add Products")
+
+        initial_items = pd.DataFrame({
+            "Product": [product_names[0]],
+            "Quantity": [1]
+        })
+
+        edited_items = st.data_editor(
+            initial_items,
+            num_rows="dynamic",
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Product": st.column_config.SelectboxColumn(
+                    "Product",
+                    options=product_names,
+                    required=True
+                ),
+                "Quantity": st.column_config.NumberColumn(
+                    "Quantity",
+                    min_value=1,
+                    step=1,
+                    required=True
+                )
+            }
+        )
+
+        submitted = st.form_submit_button(
+            "Generate Bill Preview",
+            type="primary"
+        )
+
+    # STEP 2: Generate bill without saving
+    if submitted:
+
+        st.session_state.pending_order = None
+
+        if not customer.strip():
+
+            st.warning("Please enter customer name.")
+
+        elif edited_items.empty:
+
+            st.warning("Please add at least one product.")
+
+        else:
+
+            order_items = []
+
+            for _, row in edited_items.iterrows():
+
+                if pd.isna(row["Product"]) or pd.isna(row["Quantity"]):
+                    continue
+
+                order_items.append({
+                    "product_name": str(row["Product"]),
+                    "quantity": int(row["Quantity"])
+                })
+
+            if not order_items:
+
+                st.warning("Please add valid products.")
+
+            else:
+
+                order = create_order(order_items)
+
+                if order["success"]:
+
+                    st.session_state.pending_order = {
+                        "order": order,
+                        "customer": customer.strip()
+                    }
+
+                else:
+
+                    for error in order["errors"]:
+                        st.error(error)
+
+    # STEP 3: Show pending bill
+    pending = st.session_state.pending_order
+
+    if pending:
+
+        order = pending["order"]
+
+        st.divider()
+        st.subheader("🧾 Customer Bill Preview")
+
+        st.write("Customer:", pending["customer"])
+
+        st.dataframe(
+            pd.DataFrame(order["items"]),
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.metric(
+            "Grand Total",
+            f"₹{order['total_amount']:,.2f}"
+        )
+
+        st.warning(
+            "This order is not saved yet. "
+            "Approve it to confirm the order and deduct stock."
+        )
+
+        col1, col2 = st.columns(2)
+
+        # STEP 4: Approve order
+        with col1:
+
+            if st.button(
+                "Approve & Save Order",
+                type="primary",
+                use_container_width=True
+            ):
+
+                try:
+
+                    order_id = save_order(
+                        order,
+                        pending["customer"]
+
+                    )
+                    update_order_status(order_id, "Approved")
+
+                    st.session_state.last_saved_order_id = order_id
+                    st.session_state.pending_order = None
+
+                    st.rerun()
+
+                except Exception as error:
+
+                    st.error(f"Could not save order: {error}")
+
+        # STEP 5: Reject order
+        with col2:
+
+            if st.button(
+                "Reject Order",
+                use_container_width=True
+            ):
+
+                st.session_state.pending_order = None
+
+                st.success(
+                    "Order rejected. No stock was deducted."
+                )
+
+
+# ---------------- ORDER HISTORY ----------------
+
+with tab2:
+
+    st.header("Customer Order History")
+
+    orders = get_order_history()
+
+    if orders:
+
+        history_data = []
+
+        for order in orders:
+
+            history_data.append({
+                "Order ID": order["order_id"],
+                "Customer": order["customer"],
+                "Total Amount": order["total"],
+                "Status": order["status"],
+                "Date": order["created_at"]
+            })
+
+        st.dataframe(
+            pd.DataFrame(history_data),
+            use_container_width=True,
+            hide_index=True
+        )
+
+        selected_id = st.selectbox(
+            "View Order Details",
+            [o["order_id"] for o in orders]
+        )
+
+        selected_order = next(
+            o for o in orders
+            if o["order_id"] == selected_id
+        )
+
+        st.subheader(f"Order #{selected_id}")
+
+        st.write("Customer:", selected_order["customer"])
+
+        st.dataframe(
+            pd.DataFrame(selected_order["items"]),
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.metric(
+            "Order Total",
+            f"₹{selected_order['total']:,.2f}"
+        )
+
+    else:
+
+        st.info("No customer orders available yet.")
+
+
+# ---------------- SUPPLIER COMPARISON ----------------
+
+with tab3:
+
+    st.header("Supplier Price Comparison")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        selected_product = st.selectbox(
+            "Select Product",
+            ["Cattle Feed", "Khal"],
+            key="supplier_product"
+        )
+
+    with col2:
+
+        purchase_quantity = st.number_input(
+            "Required Bags",
+            min_value=1,
+            value=20,
+            step=1
+        )
+
+    if st.button("Compare Supplier Prices", type="primary"):
+
+        result = compare_suppliers(
+            selected_product,
+            purchase_quantity
+        )
+
+        if result["success"]:
+
+            supplier_data = result["suppliers"]
+
+            st.subheader("Available Supplier Rates")
+
+            st.dataframe(
+                pd.DataFrame(supplier_data),
+                use_container_width=True,
+                hide_index=True
+            )
+
+            selected_supplier = st.selectbox(
+                "Choose Supplier",
+                supplier_data,
+                format_func=lambda s: (
+                    f"{s['supplier_name']} — "
+                    f"₹{s['total_cost']:,.2f}"
+                ),
+                key="chosen_supplier"
+            )
+
+            st.metric(
+                "Selected Purchase Cost",
+                f"₹{selected_supplier['total_cost']:,.2f}"
+            )
+
+            if st.button("Save This Purchase"):
+
+                try:
+
+                    purchase_id = save_purchase(
+                        supplier=selected_supplier["supplier_name"],
+                        product=selected_product,
+                        quantity=int(purchase_quantity),
+                        price=float(selected_supplier["price_per_bag"])
+                    )
+
+                    st.success(
+                        f"Purchase #{purchase_id} saved successfully!"
+                    )
+
+                except Exception as error:
+
+                    st.error(f"Purchase failed: {error}")
+
+        else:
+
+            st.warning(result["message"])
+
+
+# ---------------- PURCHASE HISTORY ----------------
+
+with tab4:
+
+    st.header("Supplier Purchase History")
+
+    purchases = get_purchase_history()
+
+    if purchases:
+
+        purchase_df = pd.DataFrame(purchases)
+
+        purchase_df = purchase_df.rename(columns={
+            "purchase_id": "Purchase ID",
+            "supplier_name": "Supplier",
+            "product_name": "Product",
+            "quantity": "Quantity",
+            "price_per_bag": "Price Per Bag",
+            "total_amount": "Total Amount",
+            "purchase_date": "Purchase Date"
+        })
+
+        st.dataframe(
+            purchase_df,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        total_purchase = sum(
+            float(p["total_amount"])
+            for p in purchases
+        )
+
+        st.metric(
+            "Total Recorded Purchases",
+            f"₹{total_purchase:,.2f}"
+        )
+
+    else:
+
+        st.info("No purchase records available yet.")
+
+
+========== src\database\db.py ==========
+
+import sqlite3
+from pathlib import Path
+
+from src.database.inventory_db import initialize_inventory
+
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+DB_PATH = BASE_DIR / "ordersathi.db"
+
+
+def get_connection():
+    return sqlite3.connect(DB_PATH)
+
+
+def initialize_database():
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS orders (
+                order_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                customer_name TEXT,
+                total_amount REAL,
+                status TEXT DEFAULT 'Pending',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS order_items (
+                item_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                order_id INTEGER,
+                product_name TEXT,
+                quantity INTEGER,
+                price REAL,
+                subtotal REAL,
+                FOREIGN KEY (order_id)
+                    REFERENCES orders(order_id)
+            )
+        """)
+
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+    initialize_inventory()
+
+    from src.database.stock_movement_db import (
+        initialize_stock_movement_table
+    )
+
+    initialize_stock_movement_table()
+
+
+def save_order(order, customer_name="Walk-in Customer"):
+    if not order.get("success"):
+        raise ValueError("Cannot save an invalid order")
+
+    if not order.get("items"):
+        raise ValueError("Cannot save an order without items")
+
+    from src.database.stock_movement_db import (
+        record_stock_movement_with_cursor
+    )
+
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+        stock_movements = []
+
+        # Deduct stock and track previous/new stock
+        for item in order["items"]:
+            quantity = int(item["quantity"])
+
+            if quantity <= 0:
+                raise ValueError(
+                    f"Invalid quantity for {item['product']}"
+                )
+
+            cursor.execute("""
+                SELECT stock
+                FROM inventory
+                WHERE LOWER(product_name) = LOWER(?)
+            """, (item["product"],))
+
+            stock_row = cursor.fetchone()
+
+            if stock_row is None:
+                raise ValueError(
+                    f"Product not found: {item['product']}"
+                )
+
+            previous_stock = int(stock_row[0])
+
+            cursor.execute("""
+                UPDATE inventory
+                SET stock = stock - ?,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE LOWER(product_name) = LOWER(?)
+                AND stock >= ?
+            """, (
+                quantity,
+                item["product"],
+                quantity
+            ))
+
+            if cursor.rowcount == 0:
+                raise ValueError(
+                    f"Insufficient stock or product missing: "
+                    f"{item['product']}"
+                )
+
+            new_stock = previous_stock - quantity
+
+            stock_movements.append({
+                "product_name": item["product"],
+                "quantity": quantity,
+                "previous_stock": previous_stock,
+                "new_stock": new_stock
+            })
+
+        # Save order after stock deduction succeeds
+        cursor.execute("""
+            INSERT INTO orders (customer_name, total_amount)
+            VALUES (?, ?)
+        """, (
+            customer_name,
+            order["total_amount"]
+        ))
+
+        order_id = cursor.lastrowid
+
+        # Save individual order items
+        for item in order["items"]:
+            cursor.execute("""
+                INSERT INTO order_items
+                (order_id, product_name, quantity, price, subtotal)
+                VALUES (?, ?, ?, ?, ?)
+            """, (
+                order_id,
+                item["product"],
+                item["quantity"],
+                item["price"],
+                item["subtotal"]
+            ))
+
+        # Record sale movements in the same transaction
+        for movement in stock_movements:
+            record_stock_movement_with_cursor(
+                cursor,
+                product_name=movement["product_name"],
+                movement_type="sale",
+                quantity=movement["quantity"],
+                previous_stock=movement["previous_stock"],
+                new_stock=movement["new_stock"],
+                reason="Order sale",
+                reference_id=str(order_id)
+            )
+
+        connection.commit()
+        return order_id
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
+def get_order_history():
+    connection = get_connection()
+    connection.row_factory = sqlite3.Row
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT
+                o.order_id,
+                o.customer_name,
+                o.total_amount,
+                o.status,
+                o.created_at,
+                i.product_name,
+                i.quantity,
+                i.price,
+                i.subtotal
+            FROM orders o
+            LEFT JOIN order_items i
+                ON o.order_id = i.order_id
+            ORDER BY o.order_id DESC
+        """)
+
+        rows = cursor.fetchall()
+        history = {}
+
+        for row in rows:
+            order_id = row["order_id"]
+
+            if order_id not in history:
+                history[order_id] = {
+                    "order_id": order_id,
+                    "customer": row["customer_name"],
+                    "total": row["total_amount"],
+                    "status": row["status"],
+                    "created_at": row["created_at"],
+                    "items": []
+                }
+
+            if row["product_name"]:
+                history[order_id]["items"].append({
+                    "product": row["product_name"],
+                    "quantity": row["quantity"],
+                    "price": row["price"],
+                    "subtotal": row["subtotal"]
+                })
+
+        return list(history.values())
+
+    finally:
+        connection.close()
+
+
+def update_order_status(order_id, status):
+    """Update an existing order's status."""
+
+    allowed_statuses = {
+        "Pending",
+        "Approved",
+        "Rejected",
+        "Cancelled"
+    }
+
+    if status not in allowed_statuses:
+        raise ValueError("Invalid order status")
+
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            UPDATE orders
+            SET status = ?
+            WHERE order_id = ?
+        """, (status, order_id))
+
+        if cursor.rowcount == 0:
+            raise ValueError(f"Order #{order_id} not found")
+
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
+def save_rejected_order(order, customer_name="Walk-in Customer"):
+    """Save a rejected bill without deducting inventory stock."""
+
+    if not order.get("success") or not order.get("items"):
+        raise ValueError("Cannot save an invalid rejected order")
+
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            INSERT INTO orders (customer_name, total_amount, status)
+            VALUES (?, ?, 'Rejected')
+        """, (
+            customer_name,
+            order["total_amount"]
+        ))
+
+        order_id = cursor.lastrowid
+
+        for item in order["items"]:
+            cursor.execute("""
+                INSERT INTO order_items
+                (order_id, product_name, quantity, price, subtotal)
+                VALUES (?, ?, ?, ?, ?)
+            """, (
+                order_id,
+                item["product"],
+                item["quantity"],
+                item["price"],
+                item["subtotal"]
+            ))
+
+        connection.commit()
+        return order_id
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
+def cancel_order(order_id):
+    """
+    Cancel an approved order and restore its stock.
+    Stock restoration, movement history and status update
+    happen in one transaction.
+    """
+
+    from src.database.stock_movement_db import (
+        record_stock_movement_with_cursor
+    )
+
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT status
+            FROM orders
+            WHERE order_id = ?
+        """, (order_id,))
+
+        order = cursor.fetchone()
+
+        if order is None:
+            raise ValueError(f"Order #{order_id} not found")
+
+        if order[0] != "Approved":
+            raise ValueError(
+                "Only approved orders can be cancelled. "
+                f"Current status: {order[0]}"
+            )
+
+        cursor.execute("""
+            SELECT product_name, quantity
+            FROM order_items
+            WHERE order_id = ?
+        """, (order_id,))
+
+        items = cursor.fetchall()
+
+        if not items:
+            raise ValueError("Order has no items")
+
+        return_movements = []
+
+        # Restore each product's stock
+        for product_name, quantity in items:
+            if quantity is None or int(quantity) <= 0:
+                raise ValueError(
+                    f"Invalid quantity for {product_name}"
+                )
+
+            cursor.execute("""
+                SELECT stock
+                FROM inventory
+                WHERE LOWER(product_name) = LOWER(?)
+            """, (product_name,))
+
+            stock_row = cursor.fetchone()
+
+            if stock_row is None:
+                raise ValueError(
+                    f"Inventory product not found: {product_name}"
+                )
+
+            previous_stock = int(stock_row[0])
+            quantity = int(quantity)
+            new_stock = previous_stock + quantity
+
+            cursor.execute("""
+                UPDATE inventory
+                SET stock = ?,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE LOWER(product_name) = LOWER(?)
+            """, (
+                new_stock,
+                product_name
+            ))
+
+            if cursor.rowcount != 1:
+                raise ValueError(
+                    f"Inventory product not found: {product_name}"
+                )
+
+            return_movements.append({
+                "product_name": product_name,
+                "quantity": quantity,
+                "previous_stock": previous_stock,
+                "new_stock": new_stock
+            })
+
+        # Record returned stock movements
+        for movement in return_movements:
+            record_stock_movement_with_cursor(
+                cursor,
+                product_name=movement["product_name"],
+                movement_type="return",
+                quantity=movement["quantity"],
+                previous_stock=movement["previous_stock"],
+                new_stock=movement["new_stock"],
+                reason="Cancelled order stock restoration",
+                reference_id=str(order_id)
+            )
+
+        # Update order status
+        cursor.execute("""
+            UPDATE orders
+            SET status = 'Cancelled'
+            WHERE order_id = ?
+            AND status = 'Approved'
+        """, (order_id,))
+
+        if cursor.rowcount != 1:
+            raise ValueError("Order cancellation failed")
+
+        connection.commit()
+
+        return {
+            "success": True,
+            "order_id": order_id,
+            "message": "Order cancelled and stock restored."
+        }
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
+========== src\database\inventory_db.py ==========
+
+
+import sqlite3
+import pandas as pd
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+DB_PATH = BASE_DIR / "ordersathi.db"
+PRODUCT_FILE = BASE_DIR / "data" / "raw" / "products.csv"
+SUPPLIER_FILE = BASE_DIR / "data" / "raw" / "suppliers.csv"
+
+
+def get_connection():
+    return sqlite3.connect(DB_PATH)
+
+
+def initialize_inventory():
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS inventory (
+                product_name TEXT PRIMARY KEY,
+                stock INTEGER NOT NULL DEFAULT 0,
+                reorder_level INTEGER NOT NULL DEFAULT 10,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        # Add products from product catalog
+        if PRODUCT_FILE.exists():
+            products = pd.read_csv(PRODUCT_FILE)
+
+            for _, product in products.iterrows():
+                cursor.execute("""
+                    INSERT OR IGNORE INTO inventory
+                    (product_name, stock)
+                    VALUES (?, ?)
+                """, (
+                    str(product["product_name"]),
+                    int(product["stock"])
+                ))
+
+        # Add supplier products with initial stock zero
+        if SUPPLIER_FILE.exists():
+            suppliers = pd.read_csv(SUPPLIER_FILE)
+
+            for product_name in suppliers["product_name"].dropna().unique():
+                cursor.execute("""
+                    INSERT OR IGNORE INTO inventory
+                    (product_name, stock)
+                    VALUES (?, 0)
+                """, (str(product_name),))
+
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
+def add_stock(product_name, quantity):
+    if quantity <= 0:
+        raise ValueError("Quantity must be positive")
+
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            UPDATE inventory
+            SET stock = stock + ?,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE LOWER(product_name) = LOWER(?)
+        """, (quantity, product_name))
+
+        if cursor.rowcount == 0:
+            raise ValueError("Product not found in inventory")
+
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
+def reduce_stock(product_name, quantity):
+    if quantity <= 0:
+        raise ValueError("Quantity must be positive")
+
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            UPDATE inventory
+            SET stock = stock - ?,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE LOWER(product_name) = LOWER(?)
+            AND stock >= ?
+        """, (quantity, product_name, quantity))
+
+        if cursor.rowcount == 0:
+            raise ValueError(
+                "Product not found or insufficient stock"
+            )
+
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
+def get_inventory():
+    connection = get_connection()
+    connection.row_factory = sqlite3.Row
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT *
+            FROM inventory
+            ORDER BY product_name
+        """)
+
+        return [dict(row) for row in cursor.fetchall()]
+
+    finally:
+        connection.close()
+
+
+========== src\database\purchase_db.py ==========
+
+
+import sqlite3
+from pathlib import Path
+
+from src.database.inventory_db import initialize_inventory
+from src.database.stock_movement_db import (
+    initialize_stock_movement_table,
+    record_stock_movement_with_cursor
+)
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+DB_PATH = BASE_DIR / "ordersathi.db"
+
+
+def get_connection():
+    return sqlite3.connect(DB_PATH)
+
+
+def initialize_purchase_table():
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS purchases (
+                purchase_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                supplier_name TEXT,
+                product_name TEXT,
+                quantity INTEGER,
+                price_per_bag REAL,
+                total_amount REAL,
+                purchase_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        connection.commit()
+
+    finally:
+        connection.close()
+
+
+def save_purchase(supplier, product, quantity, price):
+    try:
+        quantity = int(quantity)
+        price = float(price)
+    except (ValueError, TypeError):
+        raise ValueError("Quantity and price must be valid numbers")
+
+    if quantity <= 0 or price <= 0:
+        raise ValueError("Quantity and price must be positive")
+
+    supplier = str(supplier).strip()
+    product = str(product).strip()
+
+    if not supplier or not product:
+        raise ValueError("Supplier and product are required")
+
+    initialize_inventory()
+    initialize_purchase_table()
+    initialize_stock_movement_table()
+
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT stock
+            FROM inventory
+            WHERE LOWER(TRIM(product_name)) = LOWER(TRIM(?))
+        """, (product,))
+
+        row = cursor.fetchone()
+
+        if row is None:
+            raise ValueError(f"Inventory product not found: {product}")
+
+        previous_stock = int(row[0])
+        new_stock = previous_stock + quantity
+
+        cursor.execute("""
+            UPDATE inventory
+            SET stock = ?,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE LOWER(TRIM(product_name)) = LOWER(TRIM(?))
+        """, (new_stock, product))
+
+        if cursor.rowcount != 1:
+            raise ValueError(f"Inventory product not found: {product}")
+
+        cursor.execute("""
+            INSERT INTO purchases (
+                supplier_name,
+                product_name,
+                quantity,
+                price_per_bag,
+                total_amount
+            )
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            supplier,
+            product,
+            quantity,
+            price,
+            quantity * price
+        ))
+
+        purchase_id = cursor.lastrowid
+
+        record_stock_movement_with_cursor(
+            cursor,
+            product,
+            "purchase",
+            quantity,
+            previous_stock,
+            new_stock,
+            "Supplier purchase",
+            str(purchase_id)
+        )
+
+        connection.commit()
+        return purchase_id
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
+def get_purchase_history():
+    connection = get_connection()
+    connection.row_factory = sqlite3.Row
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT *
+            FROM purchases
+            ORDER BY purchase_id DESC
+        """)
+
+        return [dict(row) for row in cursor.fetchall()]
+
+    finally:
+        connection.close()
+
+
+========== src\database\stock_movement_db.py ==========
+
+import sqlite3
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+DB_PATH = BASE_DIR / "ordersathi.db"
+
+
+def get_connection():
+    return sqlite3.connect(DB_PATH)
+
+
+def initialize_stock_movement_table():
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS stock_movements (
+                movement_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                product_name TEXT NOT NULL,
+                movement_type TEXT NOT NULL,
+                quantity INTEGER NOT NULL,
+                previous_stock INTEGER NOT NULL,
+                new_stock INTEGER NOT NULL,
+                reason TEXT,
+                reference_id TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def record_stock_movement_with_cursor(
+    cursor, product_name, movement_type, quantity,
+    previous_stock, new_stock, reason="", reference_id=None
+):
+    allowed_types = {"purchase", "sale", "adjustment", "return"}
+
+    if movement_type not in allowed_types:
+        raise ValueError("Invalid stock movement type")
+
+    if not str(product_name).strip():
+        raise ValueError("Product name is required")
+
+    quantity = int(quantity)
+    previous_stock = int(previous_stock)
+    new_stock = int(new_stock)
+
+    if quantity <= 0:
+        raise ValueError("Quantity must be positive")
+
+    if previous_stock < 0 or new_stock < 0:
+        raise ValueError("Stock cannot be negative")
+
+    expected = {
+        "purchase": quantity,
+        "sale": -quantity,
+        "return": quantity
+    }
+
+    if movement_type in expected:
+        if new_stock - previous_stock != expected[movement_type]:
+            raise ValueError("Stock movement calculation is incorrect")
+
+    if movement_type == "adjustment" and new_stock == previous_stock:
+        raise ValueError("Adjustment must change stock")
+
+    cursor.execute("""
+        INSERT INTO stock_movements (
+            product_name, movement_type, quantity,
+            previous_stock, new_stock, reason, reference_id
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, (
+        product_name.strip(), movement_type, quantity,
+        previous_stock, new_stock, reason, str(reference_id)
+        if reference_id is not None else None
+    ))
+
+    return cursor.lastrowid
+
+
+def record_stock_movement(
+    product_name, movement_type, quantity,
+    previous_stock, new_stock, reason="", reference_id=None
+):
+    initialize_stock_movement_table()
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+        movement_id = record_stock_movement_with_cursor(
+            cursor, product_name, movement_type, quantity,
+            previous_stock, new_stock, reason, reference_id
+        )
+        connection.commit()
+        return movement_id
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
+def get_stock_movement_history(product_name=None, limit=100):
+    connection = get_connection()
+    connection.row_factory = sqlite3.Row
+
+    try:
+        cursor = connection.cursor()
+        limit = int(limit)
+
+        if limit <= 0:
+            raise ValueError("Limit must be positive")
+
+        if product_name:
+            cursor.execute("""
+                SELECT * FROM stock_movements
+                WHERE LOWER(product_name) = LOWER(?)
+                ORDER BY movement_id DESC LIMIT ?
+            """, (product_name, limit))
+        else:
+            cursor.execute("""
+                SELECT * FROM stock_movements
+                ORDER BY movement_id DESC LIMIT ?
+            """, (limit,))
+
+        return [dict(row) for row in cursor.fetchall()]
+    finally:
+        connection.close()
+
+
+========== src\database\shop_db.py ==========
+
+
+import sqlite3
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+DB_PATH = BASE_DIR / "ordersathi.db"
+
+
+def get_connection():
+    return sqlite3.connect(DB_PATH)
+
+
+def initialize_shop_categories():
+    """Create a table for the shop's selected categories."""
+    with get_connection() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS shop_categories (
+                category_id TEXT PRIMARY KEY,
+                category_name TEXT NOT NULL,
+                selected_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+
+def save_shop_categories(category_ids):
+    """Save multiple selected categories."""
+    from src.services.catalog_service import load_categories
+
+    available = {
+        category["category_id"]: category["category_name"]
+        for category in load_categories()
+    }
+
+    selected = set(category_ids)
+
+    invalid = selected - set(available)
+    if invalid:
+        raise ValueError(f"Unknown category IDs: {invalid}")
+
+    with get_connection() as conn:
+        conn.execute("DELETE FROM shop_categories")
+
+        conn.executemany(
+            """
+            INSERT INTO shop_categories (category_id, category_name)
+            VALUES (?, ?)
+            """,
+            [
+                (category_id, available[category_id])
+                for category_id in selected
+            ]
+        )
+
+
+def get_shop_categories():
+    """Return categories selected by the shop."""
+    with get_connection() as conn:
+        rows = conn.execute("""
+            SELECT category_id, category_name
+            FROM shop_categories
+            ORDER BY category_name
+        """).fetchall()
+
+    return [
+        {"category_id": row[0], "category_name": row[1]}
+        for row in rows
+    ]
+
+
+========== src\database\shop_inventory_db.py ==========
+
+
+import sqlite3
+import uuid
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+DB_PATH = BASE_DIR / "ordersathi.db"
+
+
+def get_connection():
+    return sqlite3.connect(DB_PATH)
+
+
+def initialize_shop_inventory():
+    """Create the shop inventory table if it doesn't exist."""
+    with get_connection() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS shop_inventory (
+                product_id TEXT PRIMARY KEY,
+                category_id TEXT NOT NULL,
+                product_name TEXT NOT NULL,
+                selling_price REAL DEFAULT 0,
+                stock REAL DEFAULT 0,
+                added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+
+def add_product_to_shop(
+    product,
+    selling_price=None,
+    stock=None,
+):
+    """Add a product or update its price and stock."""
+    initialize_shop_inventory()
+
+    product_id = product["product_id"]
+    category_id = product["category_id"]
+    product_name = product["product_name"]
+
+    if selling_price is None:
+        selling_price = product.get("selling_price", 0)
+
+    if stock is None:
+        stock = product.get("opening_stock", 0)
+
+    selling_price = float(selling_price or 0)
+    stock = float(stock or 0)
+
+    if selling_price < 0 or stock < 0:
+        raise ValueError("Price and stock cannot be negative.")
+
+    with get_connection() as conn:
+        conn.execute("""
+            INSERT INTO shop_inventory (
+                product_id,
+                category_id,
+                product_name,
+                selling_price,
+                stock
+            )
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(product_id) DO UPDATE SET
+                selling_price = excluded.selling_price,
+                stock = excluded.stock
+        """, (
+            product_id,
+            category_id,
+            product_name,
+            selling_price,
+            stock,
+        ))
+
+
+def create_custom_product(
+    category_id,
+    product_name,
+    unit,
+    selling_price,
+    stock,
+):
+    """Create a new product directly in the shop inventory."""
+    product_id = "CUSTOM-" + uuid.uuid4().hex[:12].upper()
+
+    product = {
+        "product_id": product_id,
+        "category_id": category_id,
+        "product_name": product_name.strip(),
+        "selling_price": selling_price,
+        "opening_stock": stock,
+        "unit": unit,
+    }
+
+    add_product_to_shop(
+        product,
+        selling_price=selling_price,
+        stock=stock,
+    )
+
+    return product_id
+
+
+def get_shop_inventory():
+    """Return all products added to the shop."""
+    initialize_shop_inventory()
+
+    with get_connection() as conn:
+        rows = conn.execute("""
+            SELECT
+                product_id,
+                category_id,
+                product_name,
+                selling_price,
+                stock
+            FROM shop_inventory
+            ORDER BY product_name
+        """).fetchall()
+
+    return [
+        {
+            "product_id": row[0],
+            "category_id": row[1],
+            "product_name": row[2],
+            "selling_price": row[3],
+            "stock": row[4],
+        }
+        for row in rows
+    ]
+
+
+========== src\services\product_service.py ==========
+
+import pandas as pd
+from pathlib import Path
+
+from src.database.inventory_db import (
+    initialize_inventory,
+    get_inventory
+)
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+PRODUCT_FILE = BASE_DIR / "data" / "raw" / "products.csv"
+
+
+def load_products():
+    return pd.read_csv(PRODUCT_FILE)
+
+
+def search_product(product_name):
+    products = load_products()
+    product_name = str(product_name).lower().strip()
+
+    for _, product in products.iterrows():
+        name = str(product["product_name"]).lower()
+        aliases = str(product["aliases"]).lower().split("|")
+
+        if product_name == name or product_name in aliases:
+            return product.to_dict()
+
+    return None
+
+
+def check_stock(product_name):
+    product = search_product(product_name)
+
+    if product is None:
+        return {
+            "found": False,
+            "message": "Product not found"
+        }
+
+    # Always read current stock from SQLite
+    initialize_inventory()
+    inventory = get_inventory()
+
+    actual_name = product["product_name"]
+
+    current_item = next(
+        (
+            item for item in inventory
+            if item["product_name"].lower() == actual_name.lower()
+        ),
+        None
+    )
+
+    if current_item is None:
+        return {
+            "found": False,
+            "message": "Product inventory not found"
+        }
+
+    return {
+        "found": True,
+        "product": actual_name,
+        "stock": int(current_item["stock"]),
+        "price": float(product["price"])
+    }
+
+
+========== src\services\order_service.py ==========
+
+
+from src.services.product_service import search_product
+from src.database.inventory_db import initialize_inventory, get_inventory
+
+
+def create_order(order_items):
+    initialize_inventory()
+    inventory = get_inventory()
+
+    stock_map = {
+        item["product_name"].lower(): int(item["stock"])
+        for item in inventory
+    }
+
+    order_details = []
+    errors = []
+    total_amount = 0
+
+    for item in order_items:
+        product_name = str(item["product_name"]).strip()
+
+        try:
+            quantity = int(item["quantity"])
+        except (ValueError, TypeError):
+            errors.append(f"Invalid quantity for {product_name}")
+            continue
+
+        if quantity <= 0:
+            errors.append(f"Invalid quantity for {product_name}")
+            continue
+
+        product = search_product(product_name)
+
+        if product is None:
+            errors.append(
+                f"{product_name} is not in the sales price catalog"
+            )
+            continue
+
+        actual_name = product["product_name"]
+        price = float(product["price"])
+
+        if price <= 0:
+            errors.append(
+                f"Set a valid selling price for {actual_name} "
+                "in data/raw/products.csv"
+            )
+            continue
+
+        current_stock = stock_map.get(actual_name.lower(), 0)
+
+        if quantity > current_stock:
+            errors.append(
+                f"Insufficient stock for {actual_name}. "
+                f"Available: {current_stock}, Requested: {quantity}"
+            )
+            continue
+
+        subtotal = price * quantity
+
+        order_details.append({
+            "product": actual_name,
+            "quantity": quantity,
+            "price": price,
+            "subtotal": round(subtotal, 2),
+            "stock_available": current_stock
+        })
+
+        total_amount += subtotal
+
+    return {
+        "success": len(errors) == 0 and len(order_details) > 0,
+        "items": order_details,
+        "total_amount": round(total_amount, 2),
+        "errors": errors
+    }
+
+
+========== src\services\supplier_service.py ==========
+
+
+import pandas as pd
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+SUPPLIER_FILE = BASE_DIR / "data" / "raw" / "suppliers.csv"
+
+
+def compare_suppliers(product_name, quantity):
+    suppliers = pd.read_csv(SUPPLIER_FILE)
+
+    product_name = product_name.lower().strip()
+
+    results = suppliers[
+        suppliers["product_name"].str.lower() == product_name
+    ]
+
+    # Filter suppliers whose minimum order is satisfied
+    results = results[results["min_order"] <= quantity]
+
+    if results.empty:
+        return {
+            "success": False,
+            "message": "No supplier found for this quantity."
+        }
+
+    results = results.copy()
+    results["total_cost"] = (
+        results["price_per_bag"] * quantity
+    )
+
+    results = results.sort_values("total_cost")
+
+    return {
+        "success": True,
+        "product": product_name,
+        "quantity": quantity,
+        "suppliers": results.to_dict(orient="records")
+    }
+
+
+========== src\services\catalog_service.py ==========
+
+
+import csv
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+DATA_DIR = BASE_DIR / "data" / "raw"
+
+CATEGORY_FILE = DATA_DIR / "shop_categories.csv"
+PRODUCT_FILE = DATA_DIR / "shop_products.csv"
+
+
+def load_categories():
+    """Load all active shop categories."""
+    with open(CATEGORY_FILE, "r", encoding="utf-8-sig", newline="") as file:
+        categories = list(csv.DictReader(file))
+
+    return [
+        category for category in categories
+        if category.get("is_active", "1").strip() == "1"
+    ]
+
+
+def load_catalog_products():
+    """Load active products from the catalog."""
+    with open(PRODUCT_FILE, "r", encoding="utf-8-sig", newline="") as file:
+        products = list(csv.DictReader(file))
+
+    return [
+        product for product in products
+        if product.get("is_active", "1").strip() == "1"
+    ]
+
+
+def get_products_by_category(category_id):
+    products = load_catalog_products()
+
+    return [
+        product for product in products
+        if product.get("category_id", "").strip() == category_id
+    ]
+
+
+def search_catalog_products(query):
+    query = query.lower().strip()
+
+    if not query:
+        return []
+
+    results = []
+
+    for product in load_catalog_products():
+        name = product.get("product_name", "").lower()
+        aliases = product.get("aliases", "").lower()
+
+        if query in name or query in aliases:
+            results.append(product)
+
+    return results
+
+
+def validate_catalog():
+    """Check missing IDs, duplicate IDs and invalid categories."""
+    categories = load_categories()
+    products = load_catalog_products()
+
+    category_ids = {
+        category["category_id"].strip()
+        for category in categories
+    }
+
+    product_ids = set()
+    errors = []
+
+    for product in products:
+        product_id = product.get("product_id", "").strip()
+        category_id = product.get("category_id", "").strip()
+
+        if not product_id:
+            errors.append("Product has a missing ID.")
+        elif product_id in product_ids:
+            errors.append(f"Duplicate product ID: {product_id}")
+        else:
+            product_ids.add(product_id)
+
+        if category_id not in category_ids:
+            errors.append(
+                f"{product_id}: Unknown category ID {category_id}"
+            )
+
+    return errors
+
+
+========== src\services\shop_setup_ui.py ==========
+
+
+import streamlit as st
+
+from src.services.catalog_service import load_categories
+from src.database.shop_db import (
+    get_shop_categories,
+    save_shop_categories,
+)
+
+
+def show_shop_category_setup():
+    st.subheader("Select Your Shop Categories")
+    st.caption("Choose one or more categories for your shop.")
+
+    categories = load_categories()
+
+    category_names = {
+        category["category_name"]: category["category_id"]
+        for category in categories
+    }
+
+    saved_categories = get_shop_categories()
+    saved_ids = {
+        category["category_id"]
+        for category in saved_categories
+    }
+
+    default_names = [
+        name
+        for name, category_id in category_names.items()
+        if category_id in saved_ids
+    ]
+
+    selected_names = st.multiselect(
+        "Shop Categories",
+        options=list(category_names.keys()),
+        default=default_names,
+    )
+
+    if st.button("Save & Continue", type="primary"):
+        selected_ids = [
+            category_names[name]
+            for name in selected_names
+        ]
+
+        if not selected_ids:
+            st.warning("Please select at least one category.")
+            return
+
+        save_shop_categories(selected_ids)
+
+        st.session_state["setup_step"] = "products"
+        st.rerun()
